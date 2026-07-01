@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027학년도 6월 모의평가 정시 지원 후보 탐색기</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&display=swap');
+  :root {
+    --bg:#f4f6fb;--surface:#ffffff;--surface2:#eef1f8;--border:#dde3f0;
+    --accent:#3b6fe0;--accent2:#7c5cfc;--green:#16a34a;--yellow:#b45309;--red:#dc2626;
+    --text:#1a1d27;--muted:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+  .header{background:linear-gradient(135deg,#ffffff,#f4f6fb,#eef1f8);border-bottom:1px solid var(--border);padding:14px 20px;position:sticky;top:0;z-index:200;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+  .header-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-family:'Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .logo span{color:var(--muted);font-size:11px;font-family:'Noto Sans KR',sans-serif;font-weight:400;margin-left:8px}
+  .notice-box{background:rgba(180,83,9,.08);border:1px solid rgba(180,83,9,.28);color:#92400e;border-radius:6px;padding:6px 10px;font-size:10.5px;flex:1;line-height:1.5}
+  .main{max-width:1360px;margin:0 auto;padding:18px;display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  @media (max-width: 880px){ .main{grid-template-columns:1fr} }
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;position:sticky;top:66px;max-height:calc(100vh - 86px);overflow-y:auto;overscroll-behavior:contain}
+  @media (max-width: 880px){ .panel{position:static;max-height:none} }
+  .results-area{min-width:0}
+  .panel-title{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+  .field-group{margin-bottom:12px}
+  .field-label{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:5px;display:flex;justify-content:space-between}
+  .field-label .req{color:var(--red);margin-left:2px}
+  .score-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .score-sub{font-size:10px;color:var(--muted);margin-bottom:2px}
+  input[type=number],input[type=text],select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:7px 9px;font-size:13px;font-family:'Noto Sans KR',sans-serif;transition:border-color .2s}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  input[type=number]::-webkit-inner-spin-button{opacity:.5}
+  .toggle-group{display:flex;gap:4px;flex-wrap:wrap}
+  .toggle-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:5px 9px;font-size:12px;cursor:pointer;transition:all .15s;font-family:'Noto Sans KR',sans-serif;flex:1;text-align:center}
+  .toggle-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .eng-grade-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+  .eng-grade-grid .toggle-btn{padding:5px 0;font-size:11px}
+  .btn-row{display:flex;gap:6px;margin-top:14px}
+  .search-btn{flex:1;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;color:#fff;padding:11px;font-weight:700;font-size:13px;cursor:pointer}
+  .search-btn:active{transform:scale(.98)}
+  .reset-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:9px 10px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+  .reset-btn:hover{color:var(--text)}
+  .warn-box{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.3);color:#b91c1c;border-radius:6px;padding:8px 10px;font-size:11.5px;margin-top:10px;display:none}
+  .warn-box.show{display:block}
+  .adv-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px solid var(--border);user-select:none}
+  .adv-toggle .arrow{transition:transform .2s}
+  .adv-toggle.open .arrow{transform:rotate(90deg)}
+  .adv-body{display:none;margin-top:10px}
+  .adv-body.open{display:block}
+  .checkbox-row{display:flex;align-items:center;gap:7px;margin-bottom:9px;font-size:12.5px;color:var(--text);cursor:pointer}
+  .checkbox-row input{width:15px;height:15px;accent-color:var(--accent)}
+
+  .results-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  .results-count{font-size:12.5px;color:var(--muted)}
+  .results-count b{color:var(--text)}
+  .summary-banner{background:linear-gradient(135deg,rgba(59,111,224,.08),rgba(124,92,252,.06));border:1px solid rgba(59,111,224,.25);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:12.8px;line-height:1.7;color:#1e293b}
+  .summary-banner b{color:var(--accent)}
+
+  .empty-state{text-align:center;padding:80px 20px;color:var(--muted);font-size:14px}
+  .empty-state .emoji{font-size:34px;margin-bottom:10px}
+
+  .partial-notice{background:rgba(124,92,252,.08);border:1px solid rgba(124,92,252,.25);border-radius:8px;padding:9px 12px;font-size:12px;color:#5b3fc4;margin-bottom:14px}
+
+  .group-block{margin-bottom:20px}
+  .group-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;user-select:none}
+  .group-header h3{font-size:14px;font-weight:700}
+  .group-header .count{font-size:11.5px;color:var(--muted);font-weight:400}
+  .group-header .arrow{color:var(--muted);transition:transform .2s;font-size:11px}
+  .group-header.collapsed .arrow{transform:rotate(-90deg)}
+  .group-body{display:flex;flex-direction:column;gap:10px}
+  .group-body.collapsed{display:none}
+  .group-suneung h3{color:var(--green)}
+  .group-check h3{color:var(--yellow)}
+  .group-mixed h3{color:var(--accent2)}
+  .group-mismatch h3{color:var(--red)}
+  .group-incomparable h3{color:var(--muted)}
+  .group-reason-list{font-size:11px;color:var(--muted);margin:2px 0 8px 2px}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;transition:border-color .15s;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card:hover{border-color:#b9c4dd}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card-title{font-size:14.5px;font-weight:700}
+  .card-title .univ{color:var(--text)}
+  .card-title .dept{color:var(--muted);font-weight:400;margin-left:4px}
+  .card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .card-diff{text-align:right;white-space:nowrap}
+  .card-diff .num{font-size:16px;font-weight:800}
+  .card-diff .num.pos{color:var(--green)}
+  .card-diff .num.neg{color:var(--red)}
+  .card-diff .lbl{font-size:9.5px;color:var(--muted)}
+  .badge-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .badge{font-size:10.5px;padding:3px 7px;border-radius:5px;font-weight:600;white-space:nowrap}
+  .badge-warn{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.25)}
+  .badge-info{background:rgba(59,111,224,.1);color:#1d4ed8;border:1px solid rgba(59,111,224,.25)}
+  .badge-more{background:var(--surface2);color:var(--muted);cursor:pointer}
+  .card-expand-btn{margin-top:9px;font-size:11px;color:var(--accent);cursor:pointer;user-select:none}
+  .card-detail{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:11.8px;color:var(--muted);line-height:1.8}
+  .card-detail.open{display:block}
+  .card-detail dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+  .card-detail dt{color:var(--text);font-weight:600}
+
+  .load-more-btn{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:12px;font-size:13px;cursor:pointer;margin-top:14px}
+  .load-more-btn:hover{border-color:var(--accent)}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-thumb{background:#c7cee0;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">2027 6월 모평 정시 지원 후보 탐색기<span>이투스 지원참고표(실채점) 기반</span></div>
+    <div class="notice-box">본 결과는 2027학년도 6월 모의평가 실채점 기준 지원참고표를 활용한 참고선 비교입니다. 대학별 최종 환산점수, 탐구 변환표준점수, 모집요강 변경에 따라 실제 결과는 달라질 수 있습니다.</div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- ===================== 입력 패널 ===================== -->
+  <div class="panel">
+    <div class="panel-title">성적 입력</div>
+
+    <div class="field-group">
+      <div class="field-label">계열<span class="req">*</span></div>
+      <div class="toggle-group" id="gyeyeolGroup">
+        <div class="toggle-btn" data-val="인문">인문</div>
+        <div class="toggle-btn" data-val="자연">자연</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">점수 기준<span class="req">*</span></div>
+      <div class="toggle-group" id="cutModeGroup">
+        <div class="toggle-btn" data-val="표준점수">표준점수</div>
+        <div class="toggle-btn" data-val="백분위">백분위</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">성적 입력 (공란 = 계산 불가, 0점 아님)</div>
+      <div class="score-grid">
+        <div>
+          <div class="score-sub">국어</div>
+          <input type="number" id="scoreKor" placeholder="예: 130">
+        </div>
+        <div>
+          <div class="score-sub">수학</div>
+          <input type="number" id="scoreMath" placeholder="예: 135">
+        </div>
+        <div>
+          <div class="score-sub">탐구1</div>
+          <input type="number" id="scoreTam1" placeholder="예: 65">
+        </div>
+        <div>
+          <div class="score-sub">탐구2</div>
+          <input type="number" id="scoreTam2" placeholder="예: 63">
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">영어 등급<span class="req">*</span></div>
+      <div class="eng-grade-grid" id="engGradeGroup">
+        <div class="toggle-btn" data-val="1">1</div>
+        <div class="toggle-btn" data-val="2">2</div>
+        <div class="toggle-btn" data-val="3">3</div>
+        <div class="toggle-btn" data-val="4">4</div>
+        <div class="toggle-btn" data-val="5">5</div>
+        <div class="toggle-btn" data-val="6">6</div>
+        <div class="toggle-btn" data-val="7">7</div>
+        <div class="toggle-btn" data-val="8">8</div>
+        <div class="toggle-btn" data-val="9">9</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">수학 선택<span class="req">*</span></div>
+      <div class="toggle-group" id="mathSelectGroup">
+        <div class="toggle-btn" data-val="확통">확통</div>
+        <div class="toggle-btn" data-val="미적">미적</div>
+        <div class="toggle-btn" data-val="기하">기하</div>
+      </div>
+    </div>
+
+    <div class="panel-title" style="margin-top:18px">필터</div>
+    <div class="field-group">
+      <div class="field-label">모집군</div>
+      <div class="toggle-group" id="gunGroup">
+        <div class="toggle-btn" data-val="가">가</div>
+        <div class="toggle-btn" data-val="나">나</div>
+        <div class="toggle-btn" data-val="다">다</div>
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">지역</div>
+      <select id="regionSelect"><option value="">전체</option></select>
+    </div>
+    <div class="field-group">
+      <div class="field-label">대학명 검색</div>
+      <input type="text" id="univSearch" placeholder="예: 한양대">
+    </div>
+    <div class="field-group">
+      <div class="field-label">학과명 검색</div>
+      <input type="text" id="deptSearch" placeholder="예: 컴퓨터, 간호, 경영">
+    </div>
+
+    <div class="adv-toggle" id="advToggle"><span class="arrow">▶</span> 고급 옵션</div>
+    <div class="adv-body" id="advBody">
+      <label class="checkbox-row"><input type="checkbox" id="conservativeMode"> 6월 이후 보수적으로 보기</label>
+      <label class="checkbox-row"><input type="checkbox" id="showMixed"> 혼합전형도 함께 보기</label>
+      <div class="field-group" style="margin-top:8px">
+        <div class="field-label">탐구 유형</div>
+        <select id="tamType">
+          <option value="모름">모름</option>
+          <option value="사탐">사탐</option>
+          <option value="과탐">과탐</option>
+          <option value="직탐">직탐</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="warn-box" id="inputWarnBox"></div>
+
+    <div class="btn-row">
+      <button class="search-btn" id="searchBtn">지원 가능 대학 탐색</button>
+    </div>
+    <div class="btn-row">
+      <button class="reset-btn" id="resetScoreBtn" style="flex:1">성적 초기화</button>
+      <button class="reset-btn" id="resetAllBtn" style="flex:1">전체 초기화</button>
+    </div>
+  </div>
+
+  <!-- ===================== 결과 영역 ===================== -->
+  <div class="results-area" id="resultsArea">
+    <div class="empty-state" id="emptyState">
+      <div class="emoji">📋</div>
+      성적을 입력하고 탐색 버튼을 눌러주세요.
+    </div>
+  </div>
+</div>
+
+<script src="data.js?v=20260701"></script>
+<script>
+// ============================================================================
+// 2027 6월 모의평가 정시 지원 후보 탐색기 - app.js
+// ============================================================================
+'use strict';
+
+const ADMISSION_DATA = window.ADMISSION_DATA || [];
+const BAND_DATA = window.BAND_DATA || {};
+
+// ---------------------------------------------------------------------------
+// 전역 상태
+// ---------------------------------------------------------------------------
+const state = {
+  gyeyeol: null,          // '인문' | '자연'
+  cutMode: null,          // '표준점수' | '백분위'
+  kor: null, math: null, tam1: null, tam2: null,
+  engGrade: null,         // 1~9
+  mathSelect: null,       // '확통' | '미적' | '기하'
+  gun: null,              // '가' | '나' | '다' | null(전체)
+  region: '',
+  univSearch: '',
+  deptSearch: '',
+  advOpen: false,
+  conservative: false,
+  showMixed: false,
+  tamType: '모름',
+};
+
+let visibleCount = 50;
+const expandedCardIds = new Set();
+const collapsedGroups = new Set(['mismatch', 'incomparable']); // 기본 접힘
+let lastGroups = null; // { suneung:[], check:[], mixed:[], mismatch:[], incomparable:[] }
+let lastMeta = null;
+
+// ---------------------------------------------------------------------------
+// 초기화
+// ---------------------------------------------------------------------------
+function initRegions() {
+  const sel = document.getElementById('regionSelect');
+  const regions = Array.from(new Set(ADMISSION_DATA.map(d => d.region))).sort((a, b) => a.localeCompare(b, 'ko'));
+  regions.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r; opt.textContent = r;
+    sel.appendChild(opt);
+  });
+}
+
+function bindToggleGroup(id, stateKey, single = true) {
+  const group = document.getElementById(id);
+  group.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.val;
+      if (single) {
+        if (state[stateKey] === val) {
+          state[stateKey] = null;
+          group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        } else {
+          state[stateKey] = val;
+          group.querySelectorAll('.toggle-btn').forEach(b => b.classList.toggle('active', b === btn));
+        }
+      }
+    });
+  });
+}
+
+function initBindings() {
+  bindToggleGroup('gyeyeolGroup', 'gyeyeol');
+  bindToggleGroup('cutModeGroup', 'cutMode');
+  bindToggleGroup('engGradeGroup', 'engGrade');
+  bindToggleGroup('mathSelectGroup', 'mathSelect');
+  bindToggleGroup('gunGroup', 'gun');
+
+  document.getElementById('scoreKor').addEventListener('input', e => state.kor = parseNum(e.target.value));
+  document.getElementById('scoreMath').addEventListener('input', e => state.math = parseNum(e.target.value));
+  document.getElementById('scoreTam1').addEventListener('input', e => state.tam1 = parseNum(e.target.value));
+  document.getElementById('scoreTam2').addEventListener('input', e => state.tam2 = parseNum(e.target.value));
+
+  document.getElementById('regionSelect').addEventListener('change', e => state.region = e.target.value);
+  document.getElementById('univSearch').addEventListener('input', e => state.univSearch = e.target.value.trim());
+  document.getElementById('deptSearch').addEventListener('input', e => state.deptSearch = e.target.value.trim());
+
+  const advToggle = document.getElementById('advToggle');
+  const advBody = document.getElementById('advBody');
+  advToggle.addEventListener('click', () => {
+    state.advOpen = !state.advOpen;
+    advToggle.classList.toggle('open', state.advOpen);
+    advBody.classList.toggle('open', state.advOpen);
+  });
+
+  document.getElementById('conservativeMode').addEventListener('change', e => state.conservative = e.target.checked);
+  document.getElementById('showMixed').addEventListener('change', e => { state.showMixed = e.target.checked; if (lastGroups) renderResults(); });
+  document.getElementById('tamType').addEventListener('change', e => state.tamType = e.target.value);
+
+  document.getElementById('searchBtn').addEventListener('click', search);
+  document.getElementById('univSearch').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+  document.getElementById('deptSearch').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+
+  document.getElementById('resetScoreBtn').addEventListener('click', resetScores);
+  document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+}
+
+function parseNum(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+// ---------------------------------------------------------------------------
+// 초기화 버튼
+// ---------------------------------------------------------------------------
+function resetScores() {
+  state.kor = state.math = state.tam1 = state.tam2 = null;
+  state.engGrade = null;
+  state.mathSelect = null;
+  ['scoreKor', 'scoreMath', 'scoreTam1', 'scoreTam2'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('engGradeGroup').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mathSelectGroup').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  showEmptyState();
+}
+
+function resetAll() {
+  resetScores();
+  state.gyeyeol = state.cutMode = null;
+  state.gun = null;
+  state.region = ''; state.univSearch = ''; state.deptSearch = '';
+  state.advOpen = false; state.conservative = false; state.showMixed = false; state.tamType = '모름';
+
+  document.getElementById('gyeyeolGroup').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('cutModeGroup').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('gunGroup').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('regionSelect').value = '';
+  document.getElementById('univSearch').value = '';
+  document.getElementById('deptSearch').value = '';
+  document.getElementById('advBody').classList.remove('open');
+  document.getElementById('advToggle').classList.remove('open');
+  document.getElementById('conservativeMode').checked = false;
+  document.getElementById('showMixed').checked = false;
+  document.getElementById('tamType').value = '모름';
+
+  visibleCount = 50;
+  expandedCardIds.clear();
+  lastGroups = null; lastMeta = null;
+  showEmptyState();
+}
+
+function showEmptyState() {
+  document.getElementById('resultsArea').innerHTML =
+    '<div class="empty-state" id="emptyState"><div class="emoji">📋</div>성적을 입력하고 탐색 버튼을 눌러주세요.</div>';
+}
+
+// ---------------------------------------------------------------------------
+// 입력 검증
+// ---------------------------------------------------------------------------
+function validateInputs() {
+  if (!state.gyeyeol) return { ok: false, message: '계열(인문/자연)을 선택해주세요.' };
+  if (!state.cutMode) return { ok: false, message: '점수 기준(표준점수/백분위)을 선택해주세요.' };
+  if (!state.engGrade) return { ok: false, message: '영어 등급을 선택해주세요.' };
+  if (!state.mathSelect) return { ok: false, message: '수학 선택 과목(확통/미적/기하)을 선택해주세요.' };
+  if (state.kor === null && state.math === null && state.tam1 === null && state.tam2 === null) {
+    return { ok: false, message: '국어/수학/탐구1/탐구2 중 최소 한 과목 이상 입력해주세요.' };
+  }
+  return { ok: true };
+}
+
+function showInputWarning(msg) {
+  const box = document.getElementById('inputWarnBox');
+  box.textContent = '⚠ ' + msg;
+  box.classList.add('show');
+}
+function hideInputWarning() {
+  document.getElementById('inputWarnBox').classList.remove('show');
+}
+
+// ---------------------------------------------------------------------------
+// 점수 계산 로직 (ruleCode -> 학생 기준점수)
+// ---------------------------------------------------------------------------
+function topN(arr, n) {
+  const valid = arr.filter(v => v !== null && v !== undefined);
+  if (valid.length < n) return null;
+  const sorted = [...valid].sort((a, b) => b - a);
+  return sorted.slice(0, n).reduce((a, b) => a + b, 0);
+}
+function bestOf(...vals) {
+  const valid = vals.filter(v => v !== null && v !== undefined);
+  if (valid.length === 0) return null;
+  return Math.max(...valid);
+}
+
+function computeRuleValue(ruleCode, kor, math, tam1, tam2) {
+  const tamTop1 = (tam1 === null && tam2 === null) ? null
+    : (tam2 === null ? tam1 : (tam1 === null ? tam2 : Math.max(tam1, tam2)));
+  const tamSum2 = (tam1 === null || tam2 === null) ? null : tam1 + tam2;
+
+  switch (ruleCode) {
+    case 'KOR': return kor;
+    case 'MATH': return math;
+    case 'TAM_TOP1': return tamTop1;
+    case 'TAM_SUM2': return tamSum2;
+    case 'KOR_MATH': return (kor !== null && math !== null) ? kor + math : null;
+    case 'KOR_TAM_TOP1': return (kor !== null && tamTop1 !== null) ? kor + tamTop1 : null;
+    case 'MATH_TAM_TOP1': return (math !== null && tamTop1 !== null) ? math + tamTop1 : null;
+    case 'MATH_TAM_SUM2': return (math !== null && tamSum2 !== null) ? math + tamSum2 : null;
+    case 'KOR_MATH_TAM_TOP1': return (kor !== null && math !== null && tamTop1 !== null) ? kor + math + tamTop1 : null;
+    case 'KOR_MATH_TAM_SUM2': return (kor !== null && math !== null && tamSum2 !== null) ? kor + math + tamSum2 : null;
+    case 'BEST_TAM_TOP1_PLUS_BEST_KOR_MATH': {
+      const b = bestOf(kor, math);
+      return (tamTop1 !== null && b !== null) ? tamTop1 + b : null;
+    }
+    case 'TAM_SUM2_PLUS_BEST_KOR_MATH': {
+      const b = bestOf(kor, math);
+      return (tamSum2 !== null && b !== null) ? tamSum2 + b : null;
+    }
+    case 'MATH_PLUS_BEST_KOR_TAM_TOP1': {
+      const b = bestOf(kor, tamTop1);
+      return (math !== null && b !== null) ? math + b : null;
+    }
+    case 'MATH_PLUS_BEST_KOR_TAM_SUM2': {
+      const b = bestOf(kor, tamSum2);
+      return (math !== null && b !== null) ? math + b : null;
+    }
+    case 'KOR_PLUS_BEST_MATH_TAM_TOP1': {
+      const b = bestOf(math, tamTop1);
+      return (kor !== null && b !== null) ? kor + b : null;
+    }
+    case 'KOR_PLUS_BEST_MATH_TAM_SUM2': {
+      const b = bestOf(math, tamSum2);
+      return (kor !== null && b !== null) ? kor + b : null;
+    }
+    case 'BEST_KOR_MATH_TAM_TOP1_SELECT1': return bestOf(kor, math, tamTop1);
+    case 'BEST_KOR_MATH_TAM_TOP1_SELECT2': return topN([kor, math, tamTop1], 2);
+    case 'BEST_KOR_MATH_TAM_SUM2_SELECT1': return bestOf(kor, math, tamSum2);
+    case 'BEST_KOR_MATH_TAM_SUM2_SELECT2': return topN([kor, math, tamSum2], 2);
+    default: return null; // UNKNOWN
+  }
+}
+
+function missingReasonFor(ruleCode, kor, math, tam1, tam2) {
+  const need = { kor: false, math: false, tam1: false, tam2: false };
+  const usesTam2 = /SUM2/.test(ruleCode);
+  const usesTam1 = /TOP1/.test(ruleCode) || ruleCode === 'TAM_TOP1';
+  if (/KOR/.test(ruleCode) && kor === null) need.kor = true;
+  if (/MATH/.test(ruleCode) && math === null) need.math = true;
+  if (usesTam2 && (tam1 === null || tam2 === null)) need.tam2 = true;
+  if (usesTam1 && !usesTam2 && tam1 === null && tam2 === null) need.tam1 = true;
+  if (need.tam2) return '탐구2 미입력';
+  if (need.tam1) return '탐구 성적 미입력';
+  if (need.kor) return '국어 성적 미입력';
+  if (need.math) return '수학 성적 미입력';
+  return '입력값 부족';
+}
+
+// ---------------------------------------------------------------------------
+// 상위누적 밴드 추정 (보조 데이터, 참고용)
+// ---------------------------------------------------------------------------
+function estimateBand() {
+  if (state.cutMode !== '백분위') return null;
+  if (state.kor === null || state.math === null || state.tam1 === null || state.tam2 === null) return null;
+  const table = BAND_DATA[state.gyeyeol];
+  if (!table || !table.length) return null;
+  const mySum = state.kor + state.math + state.tam1 + state.tam2;
+  let best = null, bestDiff = Infinity;
+  for (const row of table) {
+    const v = row['KOR_MATH_TAM_SUM2'];
+    if (v === undefined) continue;
+    const diff = Math.abs(v - mySum);
+    if (diff < bestDiff) { bestDiff = diff; best = row; }
+  }
+  return best ? best.cum : null;
+}
+
+// ---------------------------------------------------------------------------
+// 그룹 분류 + 배지 생성
+// ---------------------------------------------------------------------------
+function classifyEntry(entry) {
+  const warnings = []; // {label, priority}
+  const infos = [];
+  let hardMismatch = false;
+  let incomparableReason = null;
+
+  // 계열 필터는 search()에서 이미 처리 (entry 대상 목록에 포함된 상태)
+
+  // 점수기준 매치
+  if (entry.cutMode !== state.cutMode) {
+    incomparableReason = '점수 기준 불일치';
+  }
+
+  // ruleCode 파싱 실패
+  if (!incomparableReason && entry.ruleCode === 'UNKNOWN') {
+    incomparableReason = '계산방식 확인 필요';
+  }
+
+  let rawValue = null;
+  if (!incomparableReason) {
+    rawValue = computeRuleValue(entry.ruleCode, state.kor, state.math, state.tam1, state.tam2);
+    if (rawValue === null) {
+      incomparableReason = missingReasonFor(entry.ruleCode, state.kor, state.math, state.tam1, state.tam2);
+    }
+  }
+
+  const cutValue = entry.cutMode === '백분위' ? entry.pctCut : entry.stdCut;
+  if (!incomparableReason && (cutValue === null || cutValue === undefined)) {
+    incomparableReason = '기준점수 확인 필요';
+  }
+
+  if (incomparableReason) {
+    return {
+      entry, group: 'incomparable', reason: incomparableReason,
+      warnings: [], infos: [], diff: null, adjustedScore: null,
+    };
+  }
+
+  // ---- 하드 조건 불일치 ----
+  if (entry.mathAllowed && entry.mathAllowed.length && !entry.mathAllowed.includes(state.mathSelect)) {
+    hardMismatch = true;
+    warnings.push({ label: '수학 선택 조건 불일치', p: 1, hard: true });
+  }
+  if (entry.requireTam2Status === 'confirmed' && (state.tam1 === null || state.tam2 === null)) {
+    hardMismatch = true;
+    warnings.push({ label: '탐구 2과목 응시 조건 불일치', p: 2, hard: true });
+  }
+  if (state.tamType !== '모름' && entry.tamAllowed && entry.tamAllowed.length && !entry.tamAllowed.includes(state.tamType)) {
+    hardMismatch = true;
+    warnings.push({ label: '탐구 유형 명확 불일치', p: 1, hard: true });
+  }
+
+  // ---- soft 경고 ----
+  let softCount = 0;
+  if (state.tamType === '모름' && entry.tamAllowed && entry.tamAllowed.length && entry.tamAllowed.length < 3) {
+    warnings.push({ label: '탐구 유형 확인 필요', p: 7, hard: false });
+    softCount++;
+  }
+  if (entry.requireTam2Status === 'suspected') {
+    warnings.push({ label: '탐구 2과목 응시 조건 확인 필요', p: 2, hard: false });
+    softCount++;
+  }
+  if (/변표|탐-백|표\+백/.test(entry.cutModeRaw || '')) {
+    warnings.push({ label: '탐구 변표 확인', p: 6, hard: false });
+    softCount++;
+  }
+  if (entry.historyApply === '수능비율포함') {
+    warnings.push({ label: '한국사 기준 확인', p: 8, hard: false });
+    softCount++;
+  }
+
+  // ---- 영어 반영 (점수 합산에는 사용하지 않음 — 태그 생성 전용) ----
+  // 주의: engScores는 대학마다 서로 다른 내부 환산 스케일(예: 0~100, 0~200 등)을 쓰는 경우가 많아
+  // ruleCodeRaw(국/수/탐 조합) 기준으로 산출된 cutScore(백분위·표준점수)와 단위가 일치하지 않는다.
+  // 따라서 학생의 최종 비교점수에는 영어 점수를 더하지 않고, 영어의 상대적 영향도만 배지로 안내한다.
+  let engInfo = '영어 영향 확인 필요';
+  if (entry.engIncludedInCut && Array.isArray(entry.engScores) && entry.engScores[state.engGrade - 1] !== null && entry.engScores[state.engGrade - 1] !== undefined) {
+    const validEng = entry.engScores.filter(v => v !== null && v !== undefined);
+    const spread = Math.max(...validEng) - Math.min(...validEng);
+    const maxV = Math.max(...validEng);
+    const relSpread = maxV > 0 ? spread / maxV : 0; // 대학별 스케일 차이를 보정하기 위해 상대값(비율)로 판단
+    if (spread <= 0) engInfo = '영어 영향 낮음';
+    else if (relSpread < 0.15) engInfo = '영어 영향 있음';
+    else engInfo = '영어 영향 큼';
+
+    if (state.engGrade >= 3 && engInfo === '영어 영향 큼') {
+      warnings.push({ label: '영어 감점 주의', p: 5, hard: false });
+    }
+  } else if (entry.engApplyType === 'bonus') {
+    engInfo = '영어 반영 확인 필요(가산점)';
+  } else if (entry.engApplyType === 'pf') {
+    engInfo = '영어 P/F';
+  } else {
+    engInfo = '영어 반영 없음';
+  }
+
+  // ---- 최종 학생 비교점수 (ruleCodeRaw 조합 기준 원점수만 사용, 영어 미합산) ----
+  let scoreForCompare = rawValue;
+  let penalty = 0;
+  if (state.conservative) {
+    const perArea = entry.cutMode === '백분위' ? 0.3 : 0.5;
+    penalty = (entry.areaCount || 2) * perArea;
+  }
+  const adjustedScore = state.conservative ? Math.floor(scoreForCompare - penalty) : scoreForCompare;
+  const diff = adjustedScore - cutValue;
+
+  // ---- info 태그 ----
+  if (entry.rates && entry.rates.suneungByTotal !== null && entry.rates.suneungByTotal !== undefined) {
+    const r = entry.rates.suneungByTotal;
+    // 카드 앞면에는 정확한 소수 비율 대신 단순 분류만 노출한다(원본 배점 스케일 불일치로 인한 오해 방지).
+    // 정확한 원본 배점과 산정 기준은 카드 상세 펼침 영역에서 확인할 수 있다.
+    infos.push({ label: r >= 100 ? '수능100' : (r >= 90 ? '수능 중심' : '학생부 등 일부 반영'), p: 1 });
+  }
+  if (/우수1/.test(entry.ruleLabel)) infos.push({ label: '탐구 우수1과목 반영', p: 2 });
+  else if (/합산/.test(entry.ruleLabel)) infos.push({ label: '탐구 2과목 합산', p: 2 });
+  infos.push({ label: engInfo, p: 3 });
+  const hasBonus = ['calc', 'mijuk', 'giha'].some(k => entry.mathBonus && entry.mathBonus[k] && entry.mathBonus[k].value > 0) ||
+                    ['social', 'science'].some(k => entry.tamBonus && entry.tamBonus[k] && entry.tamBonus[k].value > 0);
+  if (hasBonus) infos.push({ label: '가산점 가능', p: 4 });
+  if (entry.historyApply === '필수응시') infos.push({ label: '한국사 필수응시', p: 5 });
+  if (entry.compRate !== null && entry.compRate !== undefined && entry.compRate < 5) infos.push({ label: '경쟁률 낮음', p: 6 });
+
+  // ---- 그룹 결정 ----
+  let group;
+  if (hardMismatch) group = 'mismatch';
+  else if (softCount >= 2) group = 'check';
+  else if (entry.rates && entry.rates.suneungByTotal !== null && entry.rates.suneungByTotal >= 90) group = 'suneung';
+  else group = 'mixed';
+
+  return {
+    entry, group, reason: null,
+    warnings, infos, diff, adjustedScore, cutValue, softCount,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 검색 실행
+// ---------------------------------------------------------------------------
+function search() {
+  const validation = validateInputs();
+  if (!validation.ok) {
+    showInputWarning(validation.message);
+    return;
+  }
+  hideInputWarning();
+
+  visibleCount = 50;
+  expandedCardIds.clear();
+  collapsedGroups.clear();
+  collapsedGroups.add('mismatch');
+  collapsedGroups.add('incomparable');
+
+  let pool = ADMISSION_DATA.filter(d => d.gyeyeol === state.gyeyeol || d.gyeyeol === '공통');
+  if (state.gun) pool = pool.filter(d => d.gun === state.gun);
+  if (state.region) pool = pool.filter(d => d.region === state.region);
+  if (state.univSearch) {
+    const q = state.univSearch.toLowerCase();
+    pool = pool.filter(d => d.univ.toLowerCase().includes(q));
+  }
+  if (state.deptSearch) {
+    const q = state.deptSearch.toLowerCase();
+    pool = pool.filter(d => d.dept.toLowerCase().includes(q) || (d.detailGyeyeol || '').toLowerCase().includes(q));
+  }
+
+  const classified = pool.map(classifyEntry);
+
+  const groups = { suneung: [], check: [], mixed: [], mismatch: [], incomparable: [] };
+  const incomparableReasons = {};
+  classified.forEach(c => {
+    groups[c.group].push(c);
+    if (c.group === 'incomparable') {
+      incomparableReasons[c.reason] = (incomparableReasons[c.reason] || 0) + 1;
+    }
+  });
+
+  const tieBreak = (a, b) => {
+    if (b.diff !== a.diff) return b.diff - a.diff;
+    const hardA = a.warnings.filter(w => w.hard).length, hardB = b.warnings.filter(w => w.hard).length;
+    if (hardA !== hardB) return hardA - hardB;
+    const softA = a.softCount || 0, softB = b.softCount || 0;
+    if (softA !== softB) return softA - softB;
+    const rA = a.entry.ruleParseStatus === 'ok' ? 0 : 1, rB = b.entry.ruleParseStatus === 'ok' ? 0 : 1;
+    if (rA !== rB) return rA - rB;
+    const cA = a.entry.compRate === null || a.entry.compRate === undefined ? Infinity : a.entry.compRate;
+    const cB = b.entry.compRate === null || b.entry.compRate === undefined ? Infinity : b.entry.compRate;
+    if (cA !== cB) return cA - cB;
+    if (a.entry.univ !== b.entry.univ) return a.entry.univ.localeCompare(b.entry.univ, 'ko');
+    if (a.entry.dept !== b.entry.dept) return a.entry.dept.localeCompare(b.entry.dept, 'ko');
+    return a.entry.id.localeCompare(b.entry.id);
+  };
+
+  groups.suneung.sort(tieBreak);
+  groups.check.sort(tieBreak);
+  groups.mixed.sort(tieBreak);
+  groups.mismatch.sort(tieBreak);
+  groups.incomparable.sort((a, b) => a.entry.univ.localeCompare(b.entry.univ, 'ko'));
+
+  lastGroups = groups;
+  const candidatePool = [...groups.suneung, ...groups.check, ...groups.mixed];
+  const stableCount = candidatePool.filter(c => c.diff >= 10).length;
+  const moderateCount = candidatePool.filter(c => c.diff >= -3 && c.diff < 10).length;
+  const reachCount = candidatePool.filter(c => c.diff < -3).length;
+  let bandAdvice;
+  if (candidatePool.length === 0) {
+    bandAdvice = '현재 조건에 맞는 후보가 부족합니다. 필터를 조정하거나 인접 군을 함께 검토해보세요.';
+  } else if (stableCount >= candidatePool.length * 0.5) {
+    bandAdvice = '안정권 후보가 다수 확보되어 있어, 안정~적정 후보 중심으로 검토하며 상향 후보를 소수 추가하는 전략이 유효합니다.';
+  } else if (reachCount >= candidatePool.length * 0.5) {
+    bandAdvice = '현재 목록의 상당수가 소신(상향) 후보입니다. 지원선을 일부 하향 조정하거나 적정권 후보를 추가로 탐색하는 것이 안전합니다.';
+  } else {
+    bandAdvice = '적정 후보가 고르게 분포되어 있어, 적정 후보를 중심으로 안정 1~2곳과 소신 1~2곳을 함께 검토하는 것이 적절합니다.';
+  }
+  lastMeta = {
+    incomparableReasons,
+    partialInput: (state.kor === null || state.math === null || state.tam1 === null || state.tam2 === null),
+    tam2Missing: state.tam2 === null,
+    band: estimateBand(),
+    bandAdvice,
+    totalCandidates: groups.suneung.length + groups.check.length + groups.mixed.length,
+  };
+
+  renderResults();
+}
+
+// ---------------------------------------------------------------------------
+// 렌더링
+// ---------------------------------------------------------------------------
+function fmtDiff(diff) {
+  const sign = diff >= 0 ? '+' : '';
+  return sign + diff.toFixed(1);
+}
+
+function renderBadges(rec) {
+  const warns = rec.warnings.sort((a, b) => a.p - b.p);
+  const infos = rec.infos.sort((a, b) => a.p - b.p);
+  const shownWarns = warns.slice(0, 2);
+  const shownInfos = infos.slice(0, 2);
+  const overflow = (warns.length - shownWarns.length) + (infos.length - shownInfos.length);
+
+  let html = '';
+  shownWarns.forEach(w => html += `<span class="badge badge-warn">⚠ ${w.label}</span>`);
+  shownInfos.forEach(i => html += `<span class="badge badge-info">${i.label}</span>`);
+  if (overflow > 0) html += `<span class="badge badge-more">외 ${overflow}건</span>`;
+  return html;
+}
+
+function renderCardDetail(rec) {
+  const e = rec.entry;
+  const allWarns = rec.warnings.map(w => `<div>⚠ ${w.label}</div>`).join('');
+  const allInfos = rec.infos.map(i => `<div>· ${i.label}</div>`).join('');
+  const rateLine = (e.rates.suneungByTotal !== null && e.rates.suneungByTotal !== undefined)
+    ? `분류 기준: 컴포넌트 합계 기준 수능 ${e.rates.suneungByTotal}% (원본 배점 수능 ${e.scores.suneung} / 학생부 ${e.scores.student} / 면접 ${e.scores.interview} / 기타 ${e.scores.etc}, 산정방식: ${e.rates.rateSource})`
+    : '수능 반영비율 확인 필요 (원본 배점 정보 불완전)';
+  return `
+    <dl>
+      <dt>실제 반영 조합</dt><dd>${e.actualComboLabel || '-'}</dd>
+      <dt>계산 기준(ruleCodeRaw)</dt><dd>${e.ruleCodeRaw || '-'}</dd>
+      <dt>지원 가능 점수(참고선)</dt><dd>${rec.cutValue}</dd>
+      <dt>학생 기준점수(국수탐 조합 기준)</dt><dd>${(rec.adjustedScore).toFixed(1)} <span style="color:var(--muted)">— 영어는 별도 항목(아래)이며 이 점수에 합산하지 않았습니다</span></dd>
+      <dt>수능 반영비율</dt><dd>${rateLine}</dd>
+      <dt>영어 적용</dt><dd>${e.engApplyLabel} (등급별 원점수 참고용, 위 기준점수에는 미합산) · 반영 확실성: ${e.engIncludedInCut ? '수능비율포함(추정 신뢰도 높음)' : '확인 필요'}</dd>
+      <dt>한국사</dt><dd>${e.historyApply}</dd>
+      <dt>수학 허용</dt><dd>${(e.mathAllowed || []).join(', ') || '-'}</dd>
+      <dt>탐구 허용</dt><dd>${(e.tamAllowed || []).join(', ') || '-'}</dd>
+      <dt>특이사항</dt><dd>${e.note || '-'}</dd>
+      <dt>최저학력기준</dt><dd>${e.minRule || '-'}</dd>
+      <dt>전년도 경쟁률</dt><dd>${e.compRate !== null && e.compRate !== undefined ? e.compRate : '-'}</dd>
+    </dl>
+    <div style="margin-top:8px">${allWarns}${allInfos}</div>
+  `;
+}
+
+function cardHtml(rec) {
+  const e = rec.entry;
+  const diffClass = rec.diff >= 0 ? 'pos' : 'neg';
+  const expanded = expandedCardIds.has(e.id);
+  return `
+  <div class="card" data-id="${e.id}">
+    <div class="card-top">
+      <div>
+        <div class="card-title"><span class="univ">${e.univ}</span><span class="dept">${e.dept}</span></div>
+        <div class="card-sub">${e.region} · ${e.gun}군 · ${e.examName} · ${e.ruleLabel}</div>
+      </div>
+      <div class="card-diff">
+        <div class="num ${diffClass}">${fmtDiff(rec.diff)}</div>
+        <div class="lbl">참고선 대비</div>
+      </div>
+    </div>
+    <div class="badge-row">${renderBadges(rec)}</div>
+    <div class="card-expand-btn" data-toggle="${e.id}">${expanded ? '▲ 접기' : '▼ 상세 보기'}</div>
+    <div class="card-detail ${expanded ? 'open' : ''}" id="detail-${e.id}">${renderCardDetail(rec)}</div>
+  </div>`;
+}
+
+const GROUP_META = {
+  suneung: { title: '수능 중심 후보', cls: 'group-suneung', collapsibleDefault: false },
+  check: { title: '조건 확인 필요 후보', cls: 'group-check', collapsibleDefault: false },
+  mixed: { title: '혼합전형 후보', cls: 'group-mixed', collapsibleDefault: false },
+  mismatch: { title: '조건 불일치 후보', cls: 'group-mismatch', collapsibleDefault: true },
+  incomparable: { title: '비교 불가 후보', cls: 'group-incomparable', collapsibleDefault: true },
+};
+
+function renderResults() {
+  if (!lastGroups) { showEmptyState(); return; }
+
+  const area = document.getElementById('resultsArea');
+  const order = ['suneung', 'check', 'mixed', 'mismatch', 'incomparable'];
+
+  // visibleCount는 전체(순서상 노출 그룹 합산) 기준으로 카드 렌더 개수를 제한한다.
+  let remaining = visibleCount;
+  let html = '';
+
+  // 요약 배너
+  if (lastMeta.band !== null) {
+    html += `<div class="summary-banner">
+      이 학생은 국수탐 기준 <b>상위누적 ${lastMeta.band.toFixed(1)}% 내외</b> 밴드로 추정됩니다.
+      해당 점수대는 상위누적 변화가 민감한 구간이므로 실제 수능에서는 보수적으로 해석하는 것이 안전합니다.
+      ${lastMeta.bandAdvice}
+      <span style="color:var(--muted)">(상위누적 데이터는 참고용 보조 지표이며 대학별 컷 계산에는 사용되지 않습니다.)</span>
+    </div>`;
+  }
+
+  if (lastMeta.partialInput) {
+    let msg = '일부 과목만 입력되어, 해당 점수로 비교 가능한 전형만 표시됩니다.';
+    if (lastMeta.tam2Missing) msg += ' 탐구2가 비어 있어 탐구 2과목 반영 전형 일부는 비교 불가 후보로 이동했습니다.';
+    html += `<div class="partial-notice">ℹ ${msg}</div>`;
+  }
+
+  html += `<div class="results-toolbar">
+    <div class="results-count"><b>${lastMeta.totalCandidates.toLocaleString()}건</b>의 지원 후보를 찾았습니다. (조건 불일치/비교 불가 제외)</div>
+  </div>`;
+
+  if (!state.showMixed && lastGroups.mixed.length > 0) {
+    html += `<div class="partial-notice">현재 조건에서 비교 가능한 혼합전형 후보 ${lastGroups.mixed.length}건이 숨겨져 있습니다. 고급 옵션에서 '혼합전형도 함께 보기'를 선택하면 확인할 수 있습니다.</div>`;
+  }
+
+  order.forEach(key => {
+    if (key === 'mixed' && !state.showMixed) return;
+    const list = lastGroups[key];
+    const meta = GROUP_META[key];
+    if (!list.length) return;
+    const collapsed = collapsedGroups.has(key);
+
+    let reasonSummary = '';
+    if (key === 'incomparable') {
+      const parts = Object.entries(lastMeta.incomparableReasons).map(([k, v]) => `${k} ${v}건`);
+      reasonSummary = `<div class="group-reason-list">- ${parts.join(' · ')}</div>`;
+    }
+
+    html += `<div class="group-block">
+      <div class="group-header ${collapsed ? 'collapsed' : ''} ${meta.cls}" data-group="${key}">
+        <span class="arrow">▼</span>
+        <h3>${meta.title}</h3>
+        <span class="count">${list.length}건</span>
+      </div>
+      ${collapsed ? '' : reasonSummary}
+      <div class="group-body ${collapsed ? 'collapsed' : ''}" id="group-${key}">`;
+
+    if (!collapsed) {
+      const toShow = list.slice(0, Math.max(0, remaining));
+      remaining -= toShow.length;
+      toShow.forEach(rec => html += cardHtml(rec));
+      if (list.length > toShow.length) {
+        html += `<div style="font-size:11px;color:var(--muted);padding:4px 2px">그 외 ${list.length - toShow.length}건은 '더 보기'로 확인할 수 있습니다.</div>`;
+      }
+    }
+    html += `</div></div>`;
+  });
+
+  const totalShownGroupsCount = order.filter(k => (k !== 'mixed' || state.showMixed) && lastGroups[k].length > 0 && !collapsedGroups.has(k))
+    .reduce((sum, k) => sum + lastGroups[k].length, 0);
+  if (totalShownGroupsCount > visibleCount) {
+    html += `<button class="load-more-btn" id="loadMoreBtn">더 보기 (+50)</button>`;
+  }
+
+  area.innerHTML = html;
+
+  // 이벤트 바인딩
+  area.querySelectorAll('.group-header').forEach(h => {
+    h.addEventListener('click', () => {
+      const key = h.dataset.group;
+      if (collapsedGroups.has(key)) collapsedGroups.delete(key); else collapsedGroups.add(key);
+      renderResults();
+    });
+  });
+  area.querySelectorAll('.card-expand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggle;
+      if (expandedCardIds.has(id)) expandedCardIds.delete(id); else expandedCardIds.add(id);
+      renderResults();
+    });
+  });
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => { visibleCount += 50; renderResults(); });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 부트스트랩
+// ---------------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  initRegions();
+  initBindings();
+});
+
+// 디버그/테스트 편의를 위해 주요 함수를 전역에 노출
+window.search = search;
+window.resetScores = resetScores;
+window.resetAll = resetAll;
+window.classifyEntry = classifyEntry;
+window.computeRuleValue = computeRuleValue;
+Object.defineProperty(window, 'lastMeta', { get: () => lastMeta });
+Object.defineProperty(window, 'lastGroups', { get: () => lastGroups });
+window.state = state;
+
+</script>
+</body>
+</html>
